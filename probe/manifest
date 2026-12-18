@@ -1,0 +1,9 @@
+appname          = probe
+version          = 1.1.0
+display_name     = Environment Probe
+desc             = Probes host environment: ffmpeg, hardware acceleration, python312, nodejs_v22, apt/pip/node/uv toolchains
+platform         = x86
+source           = thirdparty
+maintainer       = zzh
+distributor      = zzh
+install_dep_apps = python312:nodejs_v22

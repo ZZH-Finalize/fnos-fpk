@@ -1,0 +1,57 @@
+#!/bin/bash
+# fnos.probe lifecycle: "start" runs the probe once; "status" reports whether
+# a probe report exists; "stop" is a no-op (nothing stays running).
+
+# app.tgz contents extract to $TRIM_APPDEST root; keep a fallback for
+# packaging layouts that nest them under app/
+PROBE_SCRIPT=""
+for cand in "${TRIM_APPDEST}/probe.sh" "${TRIM_APPDEST}/app/probe.sh"; do
+    if [ -f "$cand" ]; then
+        PROBE_SCRIPT="$cand"
+        break
+    fi
+done
+REPORT="${TRIM_PKGVAR:-/tmp}/probe-report.txt"
+
+run_probe() {
+    # fnOS passes no PATH; set a sane default plus runtime dirs
+    export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
+    for d in /var/apps/*/target/bin; do
+        [ -d "$d" ] && export PATH="$d:$PATH"
+    done
+
+    if [ -z "$PROBE_SCRIPT" ]; then
+        echo "probe script not found under ${TRIM_APPDEST}" > "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>/dev/null
+        return 1
+    fi
+
+    rm -f "$REPORT"
+    bash "$PROBE_SCRIPT" >> "${TRIM_PKGVAR:-/tmp}/probe-run.log" 2>&1
+    rc=$?
+    if [ $rc -ne 0 ] || [ ! -f "$REPORT" ]; then
+        echo "probe failed (exit=$rc); see ${TRIM_PKGVAR:-/tmp}/probe-run.log" \
+            > "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>/dev/null
+        return 1
+    fi
+    return 0
+}
+
+case $1 in
+start)
+    run_probe
+    ;;
+stop)
+    # nothing persistent to stop
+    exit 0
+    ;;
+status)
+    if [ -f "$REPORT" ]; then
+        exit 0
+    else
+        exit 3
+    fi
+    ;;
+*)
+    exit 1
+    ;;
+esac
