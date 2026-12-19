@@ -1,0 +1,5 @@
+#!/bin/bash
+
+### This script is called by fnOS during the config_callback phase; nothing to do.
+
+exit 0

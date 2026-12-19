@@ -1,0 +1,21 @@
+[
+  {
+    "stepTitle": "卸载 pynode-check",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "请选择是否保留本应用产生的检查日志文件（pynode-check.log）。"
+      },
+      {
+        "type": "radio",
+        "field": "wizard_keep_data",
+        "label": "数据处理方式",
+        "initValue": "keep",
+        "options": [
+          { "label": "保留数据（保留日志文件）", "value": "keep" },
+          { "label": "清除数据（删除日志文件）", "value": "clear" }
+        ]
+      }
+    ]
+  }
+]

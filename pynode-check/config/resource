@@ -1,0 +1,12 @@
+{
+    "data-share": {
+        "shares": [
+            {
+                "name": "pynode-check-log",
+                "permission": {
+                    "rw": ["fnos.pynode-check"]
+                }
+            }
+        ]
+    }
+}

@@ -1,0 +1,53 @@
+#!/bin/bash
+# pynode-check lifecycle: "start" runs the python/node check once;
+# "status" reports whether a check log exists; "stop" is a no-op.
+
+CHECK_SCRIPT=""
+for cand in "${TRIM_APPDEST}/check.sh" "${TRIM_APPDEST}/app/check.sh"; do
+    if [ -f "$cand" ]; then
+        CHECK_SCRIPT="$cand"
+        break
+    fi
+done
+LOG_FILE="${TRIM_PKGVAR:-/tmp}/pynode-check.log"
+
+run_check() {
+    # fnOS passes no PATH; set a sane default plus runtime dirs
+    export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
+    for d in /var/apps/*/target/bin; do
+        [ -d "$d" ] && export PATH="$d:$PATH"
+    done
+
+    if [ -z "$CHECK_SCRIPT" ]; then
+        echo "check script not found under ${TRIM_APPDEST}" > "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>/dev/null
+        return 1
+    fi
+
+    bash "$CHECK_SCRIPT" runtime
+    rc=$?
+    if [ $rc -ne 0 ] || [ ! -f "$LOG_FILE" ]; then
+        echo "pynode-check failed (exit=$rc)" > "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>/dev/null
+        return 1
+    fi
+    return 0
+}
+
+case $1 in
+start)
+    run_check
+    ;;
+stop)
+    # nothing persistent to stop
+    exit 0
+    ;;
+status)
+    if [ -f "$LOG_FILE" ]; then
+        exit 0
+    else
+        exit 3
+    fi
+    ;;
+*)
+    exit 1
+    ;;
+esac

@@ -1,0 +1,5 @@
+#!/bin/bash
+
+### This script is called by fnOS during the upgrade_init phase; nothing to do.
+
+exit 0

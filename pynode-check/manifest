@@ -1,0 +1,10 @@
+appname          = pynode-check
+version          = 1.0.0
+display_name     = Python/Node Check
+desc             = Checks whether the "python" and "node" commands are directly usable; results are appended to a log file at install time and on every start
+platform         = x86
+source           = thirdparty
+maintainer       = zzh
+distributor      = zzh
+install_dep_apps = python312:nodejs_v22
+ctl_stop         = true

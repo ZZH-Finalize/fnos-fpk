@@ -1,0 +1,19 @@
+#!/bin/bash
+
+### This script is called by fnOS during the uninstall_init phase.
+### The wizard/uninstall form provides $wizard_keep_data ("keep" or "clear").
+### When the user chose "clear", remove the log files before fnOS cleans up.
+
+KEEP="${wizard_keep_data:-keep}"
+LOG_FILE="${TRIM_PKGVAR:-/tmp}/pynode-check.log"
+
+if [ "$KEEP" = "clear" ]; then
+    rm -f "$LOG_FILE"
+    # also remove the copy kept in the first data-share path (same logic as check.sh)
+    if [ -n "${TRIM_DATA_SHARE_PATHS:-}" ]; then
+        share="${TRIM_DATA_SHARE_PATHS%%:*}"
+        [ -f "$share/pynode-check.log" ] && rm -f "$share/pynode-check.log"
+    fi
+fi
+
+exit 0
