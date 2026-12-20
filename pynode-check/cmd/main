@@ -1,6 +1,8 @@
 #!/bin/bash
 # pynode-check lifecycle: "start" runs the python/node check once;
-# "status" reports whether a check log exists; "stop" is a no-op.
+# "status" reports whether a runtime check has run (marker file, NOT the
+# log file, which install_callback already creates); "stop" clears the
+# marker so the check can be re-triggered via "start".
 
 CHECK_SCRIPT=""
 for cand in "${TRIM_APPDEST}/check.sh" "${TRIM_APPDEST}/app/check.sh"; do
@@ -10,16 +12,19 @@ for cand in "${TRIM_APPDEST}/check.sh" "${TRIM_APPDEST}/app/check.sh"; do
     fi
 done
 LOG_FILE="${TRIM_PKGVAR:-/tmp}/pynode-check.log"
+# Only created by a successful "start"; install_callback also writes
+# LOG_FILE, so status must not key off it or the app would show as
+# "running" right after install and start would never be invoked.
+RUNTIME_MARKER="${TRIM_PKGVAR:-/tmp}/.runtime-ran"
 
 run_check() {
     # fnOS passes no PATH; set a sane default plus runtime dirs
-    export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
-    for d in /var/apps/*/target/bin; do
-        [ -d "$d" ] && export PATH="$d:$PATH"
-    done
-
     if [ -z "$CHECK_SCRIPT" ]; then
-        echo "check script not found under ${TRIM_APPDEST}" > "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>/dev/null
+        {
+            echo "pynode-check start failed: check script not found under ${TRIM_APPDEST}"
+            echo "TRIM_APPDEST contents:"
+            ls -la "${TRIM_APPDEST:-/}" 2>&1
+        } > "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>/dev/null
         return 1
     fi
 
@@ -29,6 +34,7 @@ run_check() {
         echo "pynode-check failed (exit=$rc)" > "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>/dev/null
         return 1
     fi
+    touch "$RUNTIME_MARKER" 2>/dev/null
     return 0
 }
 
@@ -37,11 +43,13 @@ start)
     run_check
     ;;
 stop)
-    # nothing persistent to stop
+    # nothing persistent to stop; clear the marker so "start" can run
+    # the check again
+    rm -f "$RUNTIME_MARKER" 2>/dev/null
     exit 0
     ;;
 status)
-    if [ -f "$LOG_FILE" ]; then
+    if [ -f "$RUNTIME_MARKER" ]; then
         exit 0
     else
         exit 3

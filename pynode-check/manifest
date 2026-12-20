@@ -6,5 +6,5 @@ platform         = x86
 source           = thirdparty
 maintainer       = zzh
 distributor      = zzh
-install_dep_apps = python312:nodejs_v22
+install_dep_apps = python314:nodejs_v22
 ctl_stop         = true

@@ -12,10 +12,6 @@ for cand in "${TRIM_APPDEST}/check.sh" "${TRIM_APPDEST}/app/check.sh"; do
 done
 
 if [ -n "$CHECK_SCRIPT" ]; then
-    export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
-    for d in /var/apps/*/target/bin; do
-        [ -d "$d" ] && export PATH="$d:$PATH"
-    done
     bash "$CHECK_SCRIPT" install
 fi
 
